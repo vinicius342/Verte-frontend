@@ -11,9 +11,15 @@ import { useAuth } from "../hooks/useAuth";
 import { useTutorial } from "../contexts/TutorialContext";
 import { usePerfil } from "../hooks/usePerfil";
 import { useFotoPerfil, atualizarFotoPerfil } from "../hooks/useFotoPerfil";
-import { salvarPerfil, salvarFotoPerfil, removerFotoPerfil } from "../services/perfilService";
+import {
+  salvarPerfil,
+  buscarLinkCatalogo,
+  salvarFotoPerfil,
+  removerFotoPerfil,
+} from "../services/perfilService";
 import { buscarUsuario, salvarWhatsapp } from "../services/userService";
 import { apenasDigitos, celularValido, formatarCelular } from "../utils/whatsapp";
+import { validarLinkCatalogo } from "../utils/linkCatalogo";
 import "../styles/perfil.css";
 
 const TAMANHO_MAXIMO_FOTO = 10 * 1024 * 1024;
@@ -25,6 +31,10 @@ const PAPEIS_COM_TUTORIAL = [
   "motorista",
   "auxiliar_motorista",
 ];
+
+function assinaturaVazia(valor) {
+  return !valor || (typeof valor === "string" && valor.trim() === "");
+}
 
 function Quadro({ icone: Icone, rotulo, valor, mono = false }) {
   return (
@@ -135,7 +145,12 @@ function IdentidadeCard({ perfil, exigeSupervisor, supervisorEncontrado, supervi
         {exigeSupervisor && supervisorEncontrado ? (
           <>
             <Quadro icone={User} rotulo="Supervisor" valor={perfil?.supervisor} />
-            <Quadro icone={Hash} rotulo="Código do supervisor" valor={perfil?.supervisorCodigo} mono />
+            <Quadro
+              icone={Hash}
+              rotulo="Código do supervisor"
+              valor={perfil?.supervisorCodigo}
+              mono
+            />
           </>
         ) : null}
       </div>
@@ -151,79 +166,9 @@ function IdentidadeCard({ perfil, exigeSupervisor, supervisorEncontrado, supervi
   );
 }
 
-function WhatsappCartao({ usuario, uid }) {
-  const [valor, setValor] = useState("");
-  const [carregado, setCarregado] = useState(false);
-  const [erroCampo, setErroCampo] = useState(null);
-  const [erro, setErro] = useState(null);
-  const [sucesso, setSucesso] = useState(false);
-  const [salvando, setSalvando] = useState(false);
-
-  useEffect(() => {
-    let ativo = true;
-
-    function aplicar(dados) {
-      if (!ativo) return;
-      setValor(formatarCelular(apenasDigitos(dados?.whatsapp ?? "")));
-      setCarregado(true);
-    }
-
-    if (!uid) return () => {
-      ativo = false;
-    };
-
-    if (usuario && Object.prototype.hasOwnProperty.call(usuario, "whatsapp")) {
-      aplicar(usuario);
-      return () => {
-        ativo = false;
-      };
-    }
-
-    buscarUsuario(uid)
-      .then(aplicar)
-      .catch((e) => {
-        console.error("Erro ao carregar WhatsApp:", e);
-        if (ativo) setCarregado(true);
-      });
-
-    return () => {
-      ativo = false;
-    };
-  }, [uid, usuario]);
-
-  function alterar(e) {
-    setSucesso(false);
-    setErroCampo(null);
-    setValor(formatarCelular(apenasDigitos(e.target.value)));
-  }
-
-  async function enviar(e) {
-    e.preventDefault();
-    setErro(null);
-    setSucesso(false);
-    setErroCampo(null);
-
-    const digitos = apenasDigitos(valor);
-    if (digitos && !celularValido(digitos)) {
-      setErroCampo("Informe um celular válido com DDD.");
-      return;
-    }
-
-    setSalvando(true);
-    try {
-      const resposta = await salvarWhatsapp(digitos);
-      setValor(formatarCelular(apenasDigitos(resposta?.whatsapp ?? digitos)));
-      setSucesso(true);
-    } catch (err) {
-      console.error("Erro ao salvar WhatsApp:", err);
-      setErro(err?.message ?? "Não foi possível salvar o WhatsApp.");
-    } finally {
-      setSalvando(false);
-    }
-  }
-
+function WhatsappCartao({ valor, onChange, erro, inputRef, desabilitado }) {
   return (
-    <form className="perfil-cartao" onSubmit={enviar} noValidate>
+    <section className="perfil-cartao">
       <div className="perfil-assinatura-topo">
         <h3 className="perfil-titulo-cartao">WhatsApp</h3>
         <p className="perfil-subtitulo">Aparece para todos os colaboradores.</p>
@@ -232,32 +177,56 @@ function WhatsappCartao({ usuario, uid }) {
       <label className="campo">
         <span className="campo-rotulo">WhatsApp</span>
         <input
+          ref={inputRef}
           className="campo-input"
           type="tel"
           inputMode="tel"
           autoComplete="tel"
           value={valor}
-          onChange={alterar}
+          onChange={onChange}
           placeholder="(85) 98888-7777"
-          disabled={salvando || !carregado}
+          disabled={desabilitado}
+          aria-invalid={Boolean(erro)}
         />
         <span className="campo-dica">Este número fica visível para todos os colaboradores.</span>
-        {erroCampo ? <span className="campo-erro">{erroCampo}</span> : null}
+        {erro ? <span className="campo-erro">{erro}</span> : null}
       </label>
+    </section>
+  );
+}
 
-      {erro ? <p className="estado-erro">{erro}</p> : null}
-      {sucesso ? <p className="estado-sucesso">WhatsApp salvo.</p> : null}
-
-      <div className="perfil-rodape">
-        <button
-          type="submit"
-          className="perfil-btn perfil-btn-primario perfil-btn-salvar"
-          disabled={salvando || !carregado}
-        >
-          {salvando ? "Salvando…" : "Salvar WhatsApp"}
-        </button>
+function CatalogoCartao({ valor, onChange, onBlur, erro, aviso, inputRef, desabilitado }) {
+  return (
+    <section className="perfil-cartao">
+      <div className="perfil-assinatura-topo">
+        <h3 className="perfil-titulo-cartao">Catálogo</h3>
+        <p className="perfil-subtitulo">Usado pelo botão Catálogo do menu.</p>
       </div>
-    </form>
+
+      <label className="campo">
+        <span className="campo-rotulo">Link do catálogo</span>
+        <input
+          ref={inputRef}
+          className="campo-input"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={valor}
+          onChange={onChange}
+          onBlur={onBlur}
+          placeholder="https://wa.me/c/5585999999999"
+          disabled={desabilitado}
+          aria-invalid={Boolean(erro)}
+        />
+        <span className="campo-dica">
+          Cole o link do seu catálogo. Só aceitamos links seguros (https) de sites conhecidos.
+        </span>
+        {aviso ? <span className="perfil-aviso-link">{aviso}</span> : null}
+        {erro ? <span className="campo-erro">{erro}</span> : null}
+      </label>
+    </section>
   );
 }
 
@@ -323,72 +292,320 @@ function PerfilForm({
   revendedoraId,
 }) {
   const { definirAssinaturaConfigurada, papel } = useAuth();
-  const [assinatura, setAssinatura] = useState(perfil?.assinatura ?? "");
+
+  const whatsappServidor = formatarCelular(apenasDigitos(usuario?.whatsapp ?? ""));
+  const assinaturaServidor = perfil?.assinatura ?? "";
+
+  const [whatsapp, setWhatsapp] = useState(whatsappServidor);
+  const [whatsappInicial, setWhatsappInicial] = useState(whatsappServidor);
+  const [carregandoWhatsapp, setCarregandoWhatsapp] = useState(
+    !usuario || !Object.prototype.hasOwnProperty.call(usuario, "whatsapp"),
+  );
+  // O link não vem mais do perfil: só a consulta leve traz o valor salvo.
+  const [linkCatalogo, setLinkCatalogo] = useState("");
+  const [linkCatalogoInicial, setLinkCatalogoInicial] = useState("");
+  const [linkCarregado, setLinkCarregado] = useState(false);
+  const [erroCarregamentoLink, setErroCarregamentoLink] = useState(false);
+  const [assinatura, setAssinatura] = useState(assinaturaServidor);
+  const [assinaturaInicial, setAssinaturaInicial] = useState(assinaturaServidor);
+  const [errosCampo, setErrosCampo] = useState({});
+  const [mensagem, setMensagem] = useState(null);
   const [salvando, setSalvando] = useState(false);
-  const [erro, setErro] = useState(null);
-  const [sucesso, setSucesso] = useState(false);
+
+  const whatsappRef = useRef(null);
+  const linkRef = useRef(null);
+  const assinaturaRef = useRef(null);
+
+  useEffect(() => {
+    let ativo = true;
+
+    function aplicar(dados) {
+      if (!ativo) return;
+      const formatado = formatarCelular(apenasDigitos(dados?.whatsapp ?? ""));
+      setWhatsapp(formatado);
+      setWhatsappInicial(formatado);
+      setCarregandoWhatsapp(false);
+    }
+
+    if (!uid) {
+      setCarregandoWhatsapp(false);
+      return () => {
+        ativo = false;
+      };
+    }
+
+    if (usuario && Object.prototype.hasOwnProperty.call(usuario, "whatsapp")) {
+      aplicar(usuario);
+      return () => {
+        ativo = false;
+      };
+    }
+
+    buscarUsuario(uid)
+      .then(aplicar)
+      .catch((e) => {
+        console.error("Erro ao carregar WhatsApp:", e);
+        if (ativo) setCarregandoWhatsapp(false);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [uid, usuario]);
+
+  useEffect(() => {
+    let ativo = true;
+    setLinkCarregado(false);
+    setErroCarregamentoLink(false);
+
+    buscarLinkCatalogo(revendedoraId)
+      .then((link) => {
+        if (!ativo) return;
+        const valor = link ?? "";
+        setLinkCatalogo(valor);
+        setLinkCatalogoInicial(valor);
+        setLinkCarregado(true);
+      })
+      .catch((e) => {
+        console.error("Erro ao carregar link do catálogo:", e);
+        if (!ativo) return;
+        setLinkCatalogo("");
+        setLinkCatalogoInicial("");
+        setErroCarregamentoLink(true);
+      });
+
+    return () => {
+      ativo = false;
+    };
+  }, [revendedoraId]);
+
+  const digitosWhatsapp = apenasDigitos(whatsapp);
+  const assinaturaEfetiva = assinaturaVazia(assinatura) ? assinaturaInicial : assinatura;
+  const whatsappMudou = digitosWhatsapp !== apenasDigitos(whatsappInicial);
+  // Sem carga bem-sucedida o link é considerado não alterado: nunca se envia "".
+  const linkMudou = linkCarregado && linkCatalogo.trim() !== linkCatalogoInicial.trim();
+  const assinaturaMudou = assinaturaEfetiva !== assinaturaInicial;
+  const camposDesabilitados = salvando || carregandoWhatsapp;
+  const linkDesabilitado = camposDesabilitados || !linkCarregado;
+  const botaoDesabilitado = camposDesabilitados || !(whatsappMudou || linkMudou || assinaturaMudou);
+
+  function focarPrimeiroErro(proximosErros) {
+    const alvo = proximosErros.whatsapp
+      ? whatsappRef.current
+      : proximosErros.linkCatalogo
+        ? linkRef.current
+        : proximosErros.assinatura
+          ? assinaturaRef.current
+          : null;
+    if (!alvo) return;
+    alvo.scrollIntoView?.({ behavior: "smooth", block: "center" });
+    alvo.focus?.({ preventScroll: true });
+  }
+
+  function alterarWhatsapp(e) {
+    setMensagem(null);
+    setErrosCampo((anterior) => ({ ...anterior, whatsapp: null }));
+    setWhatsapp(formatarCelular(apenasDigitos(e.target.value)));
+  }
+
+  function alterarLink(e) {
+    setMensagem(null);
+    setErrosCampo((anterior) => ({ ...anterior, linkCatalogo: null }));
+    setLinkCatalogo(e.target.value);
+  }
+
+  function validarLinkAoSair() {
+    const validacao = validarLinkCatalogo(linkCatalogo);
+    setErrosCampo((anterior) => ({
+      ...anterior,
+      linkCatalogo: validacao.valido ? null : validacao.erro,
+    }));
+  }
+
+  function alterarAssinatura(dataUrl) {
+    setMensagem(null);
+    setErrosCampo((anterior) => ({ ...anterior, assinatura: null }));
+    setAssinatura(dataUrl);
+  }
 
   async function enviar(e) {
     e.preventDefault();
-    setErro(null);
-    setSucesso(false);
+    if (camposDesabilitados) return;
 
-    const assinaturaVazia =
-      !assinatura || (typeof assinatura === "string" && assinatura.trim() === "");
-    if (assinaturaVazia) {
-      setErro("A assinatura é obrigatória.");
+    const digitos = apenasDigitos(whatsapp);
+    const validacaoLink = validarLinkCatalogo(linkCatalogo);
+    const assinaturaAtual = assinaturaVazia(assinatura) ? assinaturaInicial : assinatura;
+    const proximosErros = {};
+
+    if (digitos && !celularValido(digitos)) {
+      proximosErros.whatsapp = "Informe um celular válido com DDD.";
+    }
+    if (!validacaoLink.valido) {
+      proximosErros.linkCatalogo = validacaoLink.erro;
+    }
+    if (assinaturaVazia(assinaturaAtual)) {
+      proximosErros.assinatura = "A assinatura é obrigatória.";
+    }
+
+    setErrosCampo(proximosErros);
+    setMensagem(null);
+    if (Object.keys(proximosErros).length) {
+      focarPrimeiroErro(proximosErros);
       return;
     }
 
-    setSalvando(true);
-    try {
-      await salvarPerfil(revendedoraId, uid, { assinatura });
-      definirAssinaturaConfigurada(true);
-      setSucesso(true);
-    } catch (err) {
-      console.error("Erro ao salvar perfil:", err);
-      setErro(err?.message ?? "Não foi possível salvar o perfil.");
-    } finally {
-      setSalvando(false);
+    const mudaWhatsapp = digitos !== apenasDigitos(whatsappInicial);
+    const mudaLink = linkCarregado && linkCatalogo.trim() !== linkCatalogoInicial.trim();
+    const mudaAssinatura = assinaturaAtual !== assinaturaInicial;
+    if (!mudaWhatsapp && !mudaLink && !mudaAssinatura) {
+      setMensagem({ tipo: "aviso", texto: "Nada para salvar." });
+      return;
     }
+
+    const dadosPerfil = {};
+    if (mudaAssinatura) dadosPerfil.assinatura = assinaturaAtual;
+    if (mudaLink) dadosPerfil.linkCatalogo = validacaoLink.link ?? "";
+
+    setSalvando(true);
+    const promessas = [];
+    if (mudaWhatsapp) promessas.push(salvarWhatsapp(digitos));
+    if (Object.keys(dadosPerfil).length) {
+      promessas.push(salvarPerfil(revendedoraId, uid, dadosPerfil));
+    }
+
+    const resultados = await Promise.allSettled(promessas);
+    let indice = 0;
+    const salvos = [];
+    const falhas = [];
+    let erroLinkCatalogo = false;
+
+    if (mudaWhatsapp) {
+      const resultado = resultados[indice++];
+      if (resultado.status === "fulfilled") {
+        const normalizado = formatarCelular(apenasDigitos(resultado.value?.whatsapp ?? digitos));
+        setWhatsapp(normalizado);
+        setWhatsappInicial(normalizado);
+        salvos.push("WhatsApp");
+      } else {
+        console.error("Erro ao salvar WhatsApp:", resultado.reason);
+        falhas.push("WhatsApp");
+      }
+    }
+
+    if (Object.keys(dadosPerfil).length) {
+      const resultado = resultados[indice++];
+      const temLink = Object.prototype.hasOwnProperty.call(dadosPerfil, "linkCatalogo");
+      const temAssinatura = Object.prototype.hasOwnProperty.call(dadosPerfil, "assinatura");
+
+      if (resultado.status === "fulfilled") {
+        if (temLink) {
+          const normalizado = resultado.value?.linkCatalogo ?? "";
+          setLinkCatalogo(normalizado);
+          setLinkCatalogoInicial(normalizado);
+          salvos.push("o link do catálogo");
+        }
+        if (temAssinatura) {
+          setAssinaturaInicial(assinaturaAtual);
+          definirAssinaturaConfigurada(true);
+          salvos.push("a assinatura");
+        }
+      } else {
+        const falha = resultado.reason;
+        console.error("Erro ao salvar perfil:", falha);
+        const codigo = falha?.code ?? falha?.codigo;
+        erroLinkCatalogo = codigo === "link-catalogo-invalido" && temLink;
+        if (erroLinkCatalogo) {
+          const texto = falha?.message ?? "Link do catálogo inválido.";
+          setErrosCampo((anterior) => ({ ...anterior, linkCatalogo: texto }));
+        }
+        if (temLink) falhas.push("o link do catálogo");
+        if (temAssinatura) falhas.push("a assinatura");
+      }
+    }
+
+    setSalvando(false);
+
+    if (erroLinkCatalogo) {
+      linkRef.current?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+      linkRef.current?.focus?.({ preventScroll: true });
+    }
+
+    if (!falhas.length) {
+      setMensagem({ tipo: "sucesso", texto: "Perfil salvo." });
+      return;
+    }
+
+    const partes = [];
+    if (salvos.length) partes.push(`Salvo: ${salvos.join(", ")}.`);
+    partes.push(`Não foi possível salvar ${falhas.join(" e ")}.`);
+    if (erroLinkCatalogo) partes.push("Confira o link informado.");
+    setMensagem({ tipo: "erro", texto: partes.join(" ") });
   }
 
   return (
     <>
-      <IdentidadeCard
-        perfil={perfil}
-        exigeSupervisor={exigeSupervisor}
-        supervisorEncontrado={supervisorEncontrado}
-        supervisorErro={supervisorErro}
-        uid={uid}
-      />
-
-      <WhatsappCartao usuario={usuario} uid={uid} />
-
-      <form className="perfil-cartao" onSubmit={enviar} noValidate>
-        <div className="perfil-assinatura-topo">
-          <h3 className="perfil-titulo-cartao">Assinatura</h3>
-          <p className="perfil-subtitulo">Usada nos seus documentos.</p>
-        </div>
-
-        <SignaturePad
-          valor={assinatura}
-          onAlterar={(dataUrl) => {
-            setSucesso(false);
-            setAssinatura(dataUrl);
-          }}
+      <form className="perfil-form" onSubmit={enviar} noValidate>
+        <IdentidadeCard
+          perfil={perfil}
+          exigeSupervisor={exigeSupervisor}
+          supervisorEncontrado={supervisorEncontrado}
+          supervisorErro={supervisorErro}
+          uid={uid}
         />
 
-        {erro || sucesso ? (
-          <div className="perfil-mensagens">
-            {erro ? <p className="estado-erro">{erro}</p> : null}
-            {sucesso ? <p className="estado-sucesso">Assinatura salva.</p> : null}
+        <WhatsappCartao
+          valor={whatsapp}
+          onChange={alterarWhatsapp}
+          erro={errosCampo.whatsapp}
+          inputRef={whatsappRef}
+          desabilitado={camposDesabilitados}
+        />
+
+        <CatalogoCartao
+          valor={linkCatalogo}
+          onChange={alterarLink}
+          onBlur={validarLinkAoSair}
+          erro={errosCampo.linkCatalogo}
+          aviso={erroCarregamentoLink ? "Não foi possível carregar o link salvo." : null}
+          inputRef={linkRef}
+          desabilitado={linkDesabilitado}
+        />
+
+        <section className="perfil-cartao" ref={assinaturaRef} tabIndex={-1}>
+          <div className="perfil-assinatura-topo">
+            <h3 className="perfil-titulo-cartao">Assinatura</h3>
+            <p className="perfil-subtitulo">Usada nos seus documentos.</p>
+          </div>
+
+          <SignaturePad valor={assinatura} onAlterar={alterarAssinatura} />
+          {errosCampo.assinatura ? (
+            <p className="campo-erro perfil-erro-assinatura">{errosCampo.assinatura}</p>
+          ) : null}
+        </section>
+
+        {mensagem ? (
+          <div className="perfil-mensagens perfil-mensagens-salvar">
+            <p
+              className={
+                mensagem.tipo === "erro"
+                  ? "estado-erro"
+                  : mensagem.tipo === "aviso"
+                    ? "detalhe-aviso"
+                    : "estado-sucesso"
+              }
+            >
+              {mensagem.texto}
+            </p>
           </div>
         ) : null}
 
-        <div className="perfil-rodape">
-          <button type="submit" className="perfil-btn perfil-btn-primario perfil-btn-salvar" disabled={salvando}>
-            {salvando ? "Salvando…" : "Salvar assinatura"}
+        <div className="perfil-rodape perfil-rodape-salvar">
+          <button
+            type="submit"
+            className="perfil-btn perfil-btn-primario perfil-btn-salvar"
+            disabled={botaoDesabilitado}
+          >
+            {salvando ? "Salvando…" : "Salvar"}
           </button>
         </div>
       </form>

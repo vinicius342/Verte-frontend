@@ -376,7 +376,7 @@ export default function ClientDetailModal({
             </Button>
             {linkMapa ? (
               <Button
-                variant="secondary"
+                variant="primary"
                 className="detalhe-compartilhar-local"
                 data-tour="detalhe-cliente-compartilhar-local"
                 onClick={compartilharLocalizacao}

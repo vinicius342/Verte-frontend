@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { BookOpen } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { useTutorial } from "../../contexts/TutorialContext";
 import { useDadosUsuario } from "../../hooks/useFotoPerfil";
 import { logout } from "../../services/authService";
 import Avatar from "../common/Avatar";
+import CatalogoModal from "../common/CatalogoModal";
 
-/* Ícones em SVG inline (traço estilo Lucide), sem depender de nenhuma biblioteca. */
+/* Ícones em SVG inline dos itens antigos (traço estilo Lucide). O Catálogo usa o lucide-react. */
 function Icone({ children }) {
   return (
     <svg
@@ -115,21 +117,39 @@ const itensMenu = [
   { caminho: "/", rotulo: "Início", icone: icones.inicio },
   { caminho: "/rota-do-dia", rotulo: "Rota do dia", icone: icones.rota, soMotorista: true },
   { caminho: "/comodato", rotulo: "Comodato", icone: icones.comodato, ocultoMotorista: true },
-  { caminho: "/limite", rotulo: "Solicitação de limites", icone: icones.limite, ocultoMotorista: true },
+  {
+    caminho: "/limite",
+    rotulo: "Solicitação de limites",
+    icone: icones.limite,
+    ocultoMotorista: true,
+  },
   { caminho: "/colaboradores", rotulo: "Colaboradores", icone: icones.usuarios },
   { caminho: "/ativos", rotulo: "Ativos", icone: icones.ativos, ocultoMotorista: true },
   { caminho: "/usuarios", rotulo: "Usuários", icone: icones.usuarios, restrito: true },
-  { caminho: "/configuracoes", rotulo: "Configurações", icone: icones.configuracoes, restrito: true },
+  {
+    caminho: "/configuracoes",
+    rotulo: "Configurações",
+    icone: icones.configuracoes,
+    restrito: true,
+  },
 ];
 
 export default function Sidebar({ aberta, onFechar, onAdicionar }) {
-  const { usuario, nome: nomeAuth, podeConfigurar, ehMotorista, ehVisitante } = useAuth();
+  const {
+    usuario,
+    nome: nomeAuth,
+    revendedoraId,
+    podeConfigurar,
+    ehMotorista,
+    ehVisitante,
+  } = useAuth();
   const { notificarAberturaSidebar, manterSidebarAberta } = useTutorial();
   const { nome: nomeCadastro, fotoUrl } = useDadosUsuario();
   const nome = nomeCadastro ?? nomeAuth;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [menuUsuarioAberto, setMenuUsuarioAberto] = useState(false);
+  const [catalogoAberto, setCatalogoAberto] = useState(false);
   const manterAnterior = useRef(manterSidebarAberta);
   const notificadaRef = useRef(false);
   const abertaEfetiva = aberta || manterSidebarAberta;
@@ -165,6 +185,11 @@ export default function Sidebar({ aberta, onFechar, onAdicionar }) {
   function irPara(caminho) {
     onFechar();
     navigate(caminho);
+  }
+
+  function abrirCatalogo() {
+    onFechar();
+    setCatalogoAberto(true);
   }
 
   function estaAtivo(caminho) {
@@ -223,16 +248,28 @@ export default function Sidebar({ aberta, onFechar, onAdicionar }) {
                     </button>
                   );
                 })}
+              <button type="button" className="sidebar-item" onClick={abrirCatalogo}>
+                <BookOpen className="sidebar-icone" aria-hidden="true" />
+                <span>Catálogo</span>
+              </button>
             </nav>
 
             <div className="sidebar-usuario">
               {menuUsuarioAberto && (
                 <div id="sidebar-menu-usuario" className="sidebar-menu-usuario">
-                  <button type="button" className="sidebar-item sidebar-item-menu" onClick={() => irPara("/perfil")}>
+                  <button
+                    type="button"
+                    className="sidebar-item sidebar-item-menu"
+                    onClick={() => irPara("/perfil")}
+                  >
                     {icones.perfil}
                     <span>Meu perfil</span>
                   </button>
-                  <button type="button" className="sidebar-item sidebar-item-menu sidebar-sair" onClick={sair}>
+                  <button
+                    type="button"
+                    className="sidebar-item sidebar-item-menu sidebar-sair"
+                    onClick={sair}
+                  >
                     {icones.sair}
                     <span>Sair</span>
                   </button>
@@ -289,6 +326,13 @@ export default function Sidebar({ aberta, onFechar, onAdicionar }) {
           </nav>
         )}
       </aside>
+
+      {/* Fora do aside: o modal continua visível quando a sidebar fecha no celular. */}
+      <CatalogoModal
+        aberto={catalogoAberto}
+        onFechar={() => setCatalogoAberto(false)}
+        revendedoraId={revendedoraId}
+      />
     </>
   );
 }

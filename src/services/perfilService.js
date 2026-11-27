@@ -7,12 +7,29 @@ export async function buscarPerfil(revendedoraId, uid) {
 }
 
 // Nome, código e supervisor vêm do cadastro em "usuarios".
-// Aqui o próprio usuário só salva a assinatura.
-export async function salvarPerfil(revendedoraId, uid, dados) {
-  await apiFetch("perfis/salvar", {
+// Aqui o próprio usuário salva assinatura e/ou link do catálogo: só vai o que mudou.
+export async function salvarPerfil(revendedoraId, uid, dados = {}) {
+  const alteracoes = {};
+  if (Object.prototype.hasOwnProperty.call(dados, "assinatura")) {
+    alteracoes.assinatura = dados.assinatura;
+  }
+  if (Object.prototype.hasOwnProperty.call(dados, "linkCatalogo")) {
+    alteracoes.linkCatalogo = dados.linkCatalogo;
+  }
+
+  return apiFetch("perfis/salvar", {
     method: "PUT",
-    body: { revendedoraId, uid, dados: { assinatura: dados.assinatura ?? null } },
+    body: { revendedoraId, uid, dados: alteracoes },
   });
+}
+
+// Consulta leve usada pelo botão Catálogo da sidebar (sem cache).
+export async function buscarLinkCatalogo(revendedoraId) {
+  const resposta = await apiFetch("perfis/buscar-catalogo", {
+    params: { revendedoraId },
+    cache: "no-store",
+  });
+  return resposta?.linkCatalogo ?? null;
 }
 
 // O backend usa o uid do token. Retorna { fotoUrl }.

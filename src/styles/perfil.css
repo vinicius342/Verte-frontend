@@ -47,6 +47,13 @@
   color: var(--primary);
 }
 
+/* ---------- Formulário único ---------- */
+.perfil-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
 /* ---------- Cartões ---------- */
 .perfil-cartao {
   background: var(--card);
@@ -77,7 +84,9 @@
   font-family: "Sora", sans-serif;
   font-size: 1.875rem;
   font-weight: 700;
-  box-shadow: 0 0 0 4px var(--card), 0 0 0 6px var(--accent);
+  box-shadow:
+    0 0 0 4px var(--card),
+    0 0 0 6px var(--accent);
 }
 .perfil-camera {
   position: absolute;
@@ -141,7 +150,9 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 .perfil-btn svg {
   width: 16px;
@@ -296,12 +307,29 @@
 .perfil-mensagens {
   margin-top: 12px;
 }
+.perfil-mensagens-salvar {
+  margin: 0;
+}
+.perfil-erro-assinatura {
+  display: block;
+  margin: 8px 0 0;
+}
+.perfil-aviso-link {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+}
 .perfil-rodape {
   display: flex;
   justify-content: flex-end;
   margin-top: 16px;
 }
+.perfil-rodape-salvar {
+  margin: 0;
+}
 .perfil-btn-salvar {
+  min-height: 44px;
   padding: 10px 24px;
 }
 
@@ -321,5 +349,8 @@
   }
   .perfil-rodape .perfil-btn {
     width: 100%;
+  }
+  .perfil-btn-salvar {
+    min-height: 44px;
   }
 }
