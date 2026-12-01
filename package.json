@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "deploy:app": "npm run build && firebase deploy --only hosting:app",
+    "deploy:landing": "firebase deploy --only hosting:landing"
   },
   "overrides": {
     "rolldown": "1.2.1"

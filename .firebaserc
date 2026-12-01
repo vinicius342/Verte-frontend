@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "rota-certa-matheus"
+  },
+  "targets": {
+    "rota-certa-matheus": {
+      "hosting": {
+        "app": [
+          "rota-certa-matheus"
+        ],
+        "landing": [
+          "verte-site"
+        ]
+      }
+    }
   }
 }
