@@ -1,0 +1,81 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+
+@theme inline {
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-header: var(--header);
+  --color-header-foreground: var(--header-foreground);
+  --color-brand-pin: var(--brand-pin);
+  --color-landing-button-foreground: var(--landing-button-foreground);
+  --color-success: var(--success);
+}
+
+@theme {
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --shadow-card: 0 1px 2px oklch(0.3 0.04 190 / 6%), 0 4px 14px -6px oklch(0.3 0.04 190 / 12%);
+}
+
+:root {
+  --radius: 0.875rem;
+  --background: oklch(0.955 0.008 140);
+  --foreground: oklch(0.22 0.03 190);
+  --card: oklch(0.995 0.003 140);
+  --primary: oklch(0.38 0.07 190);
+  --primary-foreground: oklch(0.98 0.01 140);
+  --header: oklch(0.36 0.06 190);
+  --header-foreground: oklch(0.98 0 0);
+  --brand-pin: oklch(0.8 0.12 70);
+  --landing-button-foreground: oklch(0.22 0.03 190);
+  --landing-scrim: linear-gradient(90deg, oklch(0.24 0.055 190 / 96%) 0%, oklch(0.24 0.055 190 / 87%) 30%, oklch(0.24 0.055 190 / 35%) 62%, oklch(0.24 0.055 190 / 8%) 100%);
+  --secondary: oklch(0.93 0.02 170);
+  --muted-foreground: oklch(0.5 0.02 190);
+  --accent: oklch(0.94 0.035 175);
+  --accent-foreground: oklch(0.3 0.07 190);
+  --success: oklch(0.55 0.13 155);
+  --border: oklch(0.89 0.012 150);
+  --ring: oklch(0.5 0.08 185);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  body { background-color: var(--color-background); color: var(--color-foreground); }
+}
+
+.landing { letter-spacing: 0; }
+.landing-hero { height: 520px; }
+.landing-scrim { background: var(--landing-scrim); }
+.landing-enter { animation: landing-arrive 700ms ease-out both; }
+
+@keyframes landing-arrive {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (min-width: 640px) and (max-height: 700px) {
+  .landing-hero { height: 410px; }
+  .landing-hero h1 { font-size: 72px; }
+  .landing-hero h2 { font-size: 30px; }
+}
+
+@media (max-width: 639px) {
+  .landing-hero { height: 490px; }
+  .landing-hero img { object-position: 62% center; }
+  .landing-scrim { background: color-mix(in oklab, var(--header) 78%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-enter { animation: none; }
+}

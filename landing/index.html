@@ -1,145 +1,149 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Verte | Clientes e endereços para equipes de campo</title>
-<meta name="description" content="O Verte reúne clientes e endereços da sua equipe de campo em um só lugar, no celular e no computador. Acesso por login, com avisos para a equipe." />
-<link rel="canonical" href="https://verte.site/" />
-<meta name="theme-color" content="#0f6f6e" />
-<link rel="icon" href="/favicon.png" />
-<meta property="og:type" content="website" />
-<meta property="og:locale" content="pt_BR" />
-<meta property="og:site_name" content="Verte" />
-<meta property="og:title" content="Verte | Clientes e endereços para equipes de campo" />
-<meta property="og:description" content="Clientes e endereços da equipe de campo em um só lugar." />
-<meta property="og:url" content="https://verte.site/" />
-<meta property="og:image" content="https://verte.site/icons/icon-512.png" />
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Verte","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"https://verte.site/","description":"Clientes e endereços da equipe de campo em um só lugar."}
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet" />
-<style>
-:root{
-  --bg:#eef1ec; --ink:#14201f; --muted:#4c5d5b; --brand:#0f6f6e; --brand-ink:#ffffff;
-  --card:#ffffff; --line:#d3dbd6; --soft:#dfe8e2; --pin:#e4572e;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    --bg:#0e1716; --ink:#e8f0ec; --muted:#9db1ac; --brand:#3cb4ae; --brand-ink:#08201f;
-    --card:#16231f; --line:#27403b; --soft:#1b2d29; --pin:#ff7a52;
-  }
-}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;font-size:1.0625rem}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:6px}
-.wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 0}
-.logo{font-weight:800;font-size:1.5rem;letter-spacing:-.02em;text-decoration:none}
-.logo span{color:var(--brand)}
-.btn{display:inline-block;padding:.8rem 1.4rem;border-radius:.6rem;font-weight:600;text-decoration:none;border:2px solid var(--brand)}
-.btn-primary{background:var(--brand);color:var(--brand-ink)}
-.btn-ghost{color:var(--brand)}
-.btn:hover{filter:brightness(1.08)}
-
-.hero{display:grid;gap:3rem;align-items:center;padding:3rem 0 4.5rem}
-@media(min-width:56rem){.hero{grid-template-columns:1.1fr .9fr;padding:5rem 0 6rem}}
-h1{font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0 0 1.25rem}
-.lead{font-size:1.2rem;color:var(--muted);max-width:34rem;margin:0 0 2rem}
-.actions{display:flex;flex-wrap:wrap;gap:.75rem}
-
-/* Mock do celular: a lista de endereços do dia */
-.phone{justify-self:center;width:min(100%,19rem);background:var(--card);border:2px solid var(--line);border-radius:2rem;padding:1.1rem;box-shadow:0 1.5rem 3rem -1.5rem rgba(15,111,110,.45)}
-.phone h2{font-size:1rem;margin:.2rem .3rem 1rem;font-weight:600;color:var(--muted)}
-.stop{display:flex;gap:.8rem;align-items:flex-start;padding:.85rem .7rem;border-radius:1rem}
-.stop+.stop{border-top:1px dashed var(--line)}
-.stop.on{background:var(--soft)}
-.pin{flex:none;width:.9rem;height:.9rem;margin-top:.35rem;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--brand)}
-.stop.on .pin{background:var(--pin)}
-.stop b{display:block;font-size:1rem;line-height:1.25}
-.stop small{color:var(--muted);font-size:.875rem}
-
-section{padding:4rem 0}
-section h2{font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.025em;line-height:1.1;margin:0 0 2.5rem;max-width:32rem}
-.features{display:grid;gap:2.25rem 3rem}
-@media(min-width:48rem){.features{grid-template-columns:repeat(2,1fr)}}
-.features h3{font-size:1.2rem;margin:0 0 .4rem;padding-left:1rem;border-left:4px solid var(--brand)}
-.features p{margin:0;color:var(--muted);padding-left:1.25rem}
-
-.steps{display:grid;gap:1.5rem;counter-reset:s;padding:0;list-style:none;margin:0}
-@media(min-width:48rem){.steps{grid-template-columns:repeat(3,1fr)}}
-.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.5rem}
-.steps li::before{content:counter(s);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-weight:800;margin-bottom:.9rem}
-.steps b{display:block;margin-bottom:.25rem}
-.steps span{color:var(--muted)}
-
-.cta{background:var(--brand);color:var(--brand-ink);border-radius:1.5rem;padding:clamp(2rem,5vw,3.5rem);margin-bottom:4rem}
-.cta h2{margin-bottom:.75rem}
-.cta p{margin:0 0 1.75rem;max-width:34rem;opacity:.92}
-.cta .btn{background:var(--brand-ink);color:var(--brand);border-color:var(--brand-ink)}
-.cta .btn-ghost{background:transparent;color:var(--brand-ink)}
-footer{padding:2rem 0 3rem;color:var(--muted);font-size:.9375rem;border-top:1px solid var(--line)}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <a class="logo" href="/" aria-label="Verte, página inicial">Vert<span>e</span></a>
-    <a class="btn btn-ghost" href="https://rota-certa-matheus.web.app">Entrar</a>
-  </header>
-
-  <main>
-    <div class="hero">
-      <div>
-        <h1>Sua equipe de campo sabe para onde ir.</h1>
-        <p class="lead">O Verte guarda clientes e endereços em um só lugar. Quem está na rua encontra o cliente certo pelo celular, sem planilha e sem mensagem perdida.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://rota-certa-matheus.web.app">Entrar no sistema</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verte — Gestão de rotas e entregas</title>
+    <meta name="description" content="Da organização da rota à entrega no cliente. Conheça a Verte e reúna suas rotas, clientes e equipe em um só lugar." />
+    <link rel="canonical" href="https://verte.site/" />
+    <meta property="og:title" content="Verte — Gestão de rotas e entregas" />
+    <meta property="og:description" content="Mais organização no caminho. Mais cuidado em cada entrega. Conheça a Verte." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:url" content="https://verte.site/" />
+    <meta property="og:image" content="https://verte.site/images/verte-entrega.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://verte.site/images/verte-entrega.png" />
+    <meta name="theme-color" content="#054744" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/landing.css" />
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (reg) { reg.unregister(); });
+        });
+      }
+      if ("caches" in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) { caches.delete(key); });
+        });
+      }
+    </script>
+  </head>
+  <body class="font-sans">
+    <div class="landing min-h-screen bg-background font-sans text-foreground">
+      <nav aria-label="Acessos da Verte" class="border-b bg-card">
+        <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-5">
+          <span class="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><span class="h-1.5 w-1.5 rounded-full bg-success"></span> Gestão de entregas</span>
+          <a href="https://rota-certa-matheus.web.app" rel="noopener" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 h-9 py-2 px-2 text-primary hover:bg-accent hover:text-accent-foreground">Acessar sistema <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
         </div>
-      </div>
-      <div class="phone" role="img" aria-label="Exemplo de lista de clientes e endereços do dia no celular">
-        <h2>Hoje, 3 visitas</h2>
-        <div class="stop on"><span class="pin"></span><div><b>Mercado Boa Esquina</b><small>Rua das Acácias, 120 · Centro</small></div></div>
-        <div class="stop"><span class="pin"></span><div><b>Padaria Dois Irmãos</b><small>Av. Principal, 845 · Jardim</small></div></div>
-        <div class="stop"><span class="pin"></span><div><b>Lanchonete do Zé</b><small>Rua 7 de Setembro, 33 · Vila Nova</small></div></div>
-      </div>
+      </nav>
+
+      <main>
+        <section class="landing-hero relative isolate overflow-hidden bg-header text-header-foreground">
+          <!-- <img src="/images/verte-entrega.png" alt="" class="absolute inset-0 -z-20 h-full w-full object-cover object-center" fetchpriority="high" /> -->
+          <div class="landing-scrim absolute inset-0 -z-10"></div>
+          <div class="mx-auto flex h-full max-w-5xl flex-col justify-center px-5 py-12 sm:px-8">
+            <div class="landing-enter max-w-lg">
+              <p class="mb-4 flex items-center gap-2 text-xs font-semibold"><span class="h-px w-7 bg-brand-pin"></span> Mais organização. Mais proximidade.</p>
+              <h1 class="text-6xl font-extrabold leading-none sm:text-8xl">Verte<span class="text-brand-pin">.</span></h1>
+              <h2 class="mt-5 max-w-md text-3xl font-bold leading-tight sm:text-4xl">Cada entrega começa<br class="hidden sm:block" /> com um bom caminho.</h2>
+              <p class="mt-5 max-w-sm text-sm leading-relaxed text-header-foreground/85 sm:text-base">Rotas, clientes e equipe no mesmo lugar. Para cuidar da operação e de quem está do outro lado da entrega.</p>
+              <a href="https://rota-certa-matheus.web.app" rel="noopener" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 h-12 px-6 font-bold bg-brand-pin text-landing-button-foreground shadow-card hover:bg-brand-pin/90 mt-7">Entrar na Verte <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+            </div>
+          </div>
+          <span class="absolute bottom-6 right-6 hidden items-center gap-2 text-xs text-header-foreground/80 sm:flex"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 text-brand-pin"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg> Do seu negócio até o cliente.</span>
+        </section>
+
+        <section class="border-b bg-card">
+          <div class="mx-auto grid max-w-5xl gap-4 px-5 py-6 text-sm font-semibold sm:grid-cols-3 sm:px-8">
+            <p class="flex items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 text-success"><path d="M20 6 9 17l-5-5" /></svg>Clareza em cada parada</p>
+            <p class="flex items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 text-success"><path d="M20 6 9 17l-5-5" /></svg>Cuidado com cada cliente</p>
+            <p class="flex items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-4 w-4 text-success"><path d="M20 6 9 17l-5-5" /></svg>Sua operação mais próxima</p>
+          </div>
+        </section>
+
+        <section class="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+          <div class="mb-9 flex items-end justify-between gap-4">
+            <div>
+              <p class="mb-3 text-xs font-bold text-primary">DO PLANEJAMENTO À ENTREGA</p>
+              <h2 class="max-w-lg text-3xl font-extrabold leading-tight sm:text-4xl">Tudo o que move<br />o seu dia.</h2>
+            </div>
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mb-1 hidden h-8 w-8 text-primary sm:block"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            <article class="flex flex-col rounded-lg border bg-card p-6 shadow-card">
+              <div class="mb-8 flex items-center justify-between">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-7 w-7 text-primary"><circle cx="6" cy="19" r="3" /><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="3" /></svg>
+                <span class="font-mono text-xs text-muted-foreground">01</span>
+              </div>
+              <h3 class="text-xl font-extrabold">O caminho organizado.</h3>
+              <p class="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">Do primeiro cliente à última parada, uma visão clara de cada entrega e do que ainda está por vir.</p>
+              <p class="mt-auto text-sm font-bold text-primary">Rotas do dia</p>
+            </article>
+            <article class="flex flex-col rounded-lg border bg-card p-6 shadow-card">
+              <div class="mb-8 flex items-center justify-between">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-7 w-7 text-primary"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></svg>
+                <span class="font-mono text-xs text-muted-foreground">02</span>
+              </div>
+              <h3 class="text-xl font-extrabold">O cliente por perto.</h3>
+              <p class="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">Nomes, comércios e endereços reunidos. As informações certas para chegar a quem espera por você.</p>
+              <p class="mt-auto text-sm font-bold text-primary">Clientes</p>
+            </article>
+            <article class="flex flex-col rounded-lg border bg-card p-6 shadow-card">
+              <div class="mb-8 flex items-center justify-between">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-7 w-7 text-primary"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg>
+                <span class="font-mono text-xs text-muted-foreground">03</span>
+              </div>
+              <h3 class="text-xl font-extrabold">A equipe conectada.</h3>
+              <p class="mb-6 mt-3 text-sm leading-relaxed text-muted-foreground">Quem faz a operação acontecer, em um só lugar. Mais proximidade entre a gestão e quem está na rua.</p>
+              <p class="mt-auto text-sm font-bold text-primary">Colaboradores</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="border-y bg-secondary">
+          <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
+            <p class="text-xs font-bold text-primary">UM DIA MAIS ORGANIZADO</p>
+            <h2 class="mt-3 text-3xl font-extrabold">Da lista à última entrega.</h2>
+            <div class="mt-10 grid gap-8 md:grid-cols-3">
+              <div class="border-t border-primary/20 pt-5">
+                <span class="font-mono text-sm text-primary">01</span>
+                <h3 class="mt-3 text-base font-bold">Escolha os clientes</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Reúna as paradas que fazem parte da sua rota do dia.</p>
+              </div>
+              <div class="border-t border-primary/20 pt-5">
+                <span class="font-mono text-sm text-primary">02</span>
+                <h3 class="mt-3 text-base font-bold">Coloque a rota em movimento</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Tenha os endereços à mão e siga para cada destino.</p>
+              </div>
+              <div class="border-t border-primary/20 pt-5">
+                <span class="font-mono text-sm text-primary">03</span>
+                <h3 class="mt-3 text-base font-bold">Acompanhe cada entrega</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted-foreground">Marque os resultados e veja o andamento da rota.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="mx-auto flex max-w-5xl flex-col items-start justify-between gap-7 px-5 py-16 sm:flex-row sm:items-center sm:px-8 sm:py-20">
+          <div>
+            <p class="mb-3 text-xs font-bold text-primary">O PRÓXIMO CAMINHO COMEÇA AQUI</p>
+            <h2 class="text-3xl font-extrabold leading-tight sm:text-4xl">Vamos colocar<br />o dia em movimento?</h2>
+          </div>
+          <a href="https://rota-certa-matheus.web.app" rel="noopener" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 h-12 px-6 font-bold bg-primary text-primary-foreground shadow hover:bg-primary/90">Montar minha rota <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        </section>
+      </main>
+
+      <footer class="border-t bg-card">
+        <div class="mx-auto flex max-w-5xl flex-col gap-5 px-5 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div class="flex items-center gap-2 text-lg font-extrabold"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-5 w-5 text-primary"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>Verte<span class="ml-2 text-xs font-normal text-muted-foreground">Mais perto em cada entrega.</span></div>
+          <a href="https://rota-certa-matheus.web.app" rel="noopener" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0 h-auto justify-start p-0 text-xs text-primary underline-offset-4 hover:underline">Acessar sistema <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+        </div>
+      </footer>
     </div>
-
-    <section aria-labelledby="recursos">
-      <h2 id="recursos">O que o Verte resolve no dia a dia</h2>
-      <div class="features">
-        <div><h3>Clientes e endereços juntos</h3><p>Cada cliente tem o endereço e os dados de que a equipe precisa, sempre na mesma tela.</p></div>
-        <div><h3>Feito para o celular</h3><p>Abre no navegador e pode ser instalado na tela inicial, como um aplicativo.</p></div>
-        <div><h3>Avisos para a equipe</h3><p>Receba notificações no aparelho quando houver algo novo para fazer.</p></div>
-        <div><h3>Acesso só com login</h3><p>Os dados dos clientes ficam protegidos: entra quem tem conta.</p></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="como">
-      <h2 id="como">Como começar</h2>
-      <ol class="steps">
-        <li><b>Entre com sua conta</b><span>Use o botão Entrar e faça login.</span></li>
-        <li><b>Cadastre os clientes</b><span>Informe nome e endereço de cada um.</span></li>
-        <li><b>Use no campo</b><span>Abra no celular e encontre o próximo cliente.</span></li>
-      </ol>
-    </section>
-
-    <section class="cta" aria-labelledby="contato">
-      <h2 id="contato">Sua equipe já usa o Verte?</h2>
-      <p>Entre com seu login para ver clientes e endereços.</p>
-      <a class="btn" href="https://rota-certa-matheus.web.app">Entrar no sistema</a>
-    </section>
-  </main>
-
-  <footer>© <span id="y">2026</span> Verte · <a href="https://rota-certa-matheus.web.app">Entrar no sistema</a></footer>
-</div>
-<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
-</body>
+  </body>
 </html>

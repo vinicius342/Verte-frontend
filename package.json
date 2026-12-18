@@ -9,8 +9,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
+    "dev:landing": "vite --config vite.landing.config.ts",
+    "build:landing": "vite build --config vite.landing.config.ts",
     "deploy:app": "npm run build && firebase deploy --only hosting:app",
-    "deploy:landing": "firebase deploy --only hosting:landing"
+    "deploy:landing": "npm run build:landing && firebase deploy --only hosting:landing"
   },
   "overrides": {
     "rolldown": "1.2.1"
