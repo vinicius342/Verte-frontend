@@ -10,6 +10,7 @@ import EsqueciSenha from "../pages/EsqueciSenha";
 import ConfiguracoesPage from "../pages/ConfiguracoesPage";
 import PerfilPage from "../pages/PerfilPage";
 import ComodatoPage from "../pages/ComodatoPage";
+import BonificacaoPage from "../pages/BonificacaoPage";
 import LimitePage from "@/pages/LimitePage";
 import AtivosPage from "@/pages/AtivosPage";
 import UsuariosPage from "@/pages/Usuarios";
@@ -58,6 +59,7 @@ export default function AppRoutes(): JSX.Element {
 
         <Route element={<RotaSemMotorista />}>
           <Route path="/comodato" element={<ComodatoPage />} />
+          <Route path="/bonificacao" element={<BonificacaoPage />} />
           <Route path="/limite" element={<LimitePage />} />
           <Route path="/ativos" element={<AtivosPage />} />
         </Route>

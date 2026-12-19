@@ -48,6 +48,12 @@ const icones = {
       <line x1="10" y1="9" x2="8" y2="9" />
     </Icone>
   ),
+  bonificacao: (
+    <Icone>
+      <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z" />
+      <circle cx="7" cy="7" r="1.5" />
+    </Icone>
+  ),
   limite: (
     <Icone>
       <path d="m12 14 4-4" />
@@ -117,6 +123,12 @@ const itensMenu = [
   { caminho: "/", rotulo: "Início", icone: icones.inicio },
   { caminho: "/rota-do-dia", rotulo: "Rota do dia", icone: icones.rota, soMotorista: true },
   { caminho: "/comodato", rotulo: "Comodato", icone: icones.comodato, ocultoMotorista: true },
+  {
+    caminho: "/bonificacao",
+    rotulo: "Bonificação",
+    icone: icones.bonificacao,
+    ocultoMotorista: true,
+  },
   {
     caminho: "/limite",
     rotulo: "Solicitação de limites",
