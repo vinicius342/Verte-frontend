@@ -10,11 +10,6 @@ export async function buscarVinculo() {
   return apiFetch("usuarios/buscar-vinculo");
 }
 
-// Cria o documento do usuário recém-cadastrado (sempre vendedor da revendedora padrão).
-export async function criarPerfilUsuario(uid, dados) {
-  await apiFetch("usuarios/criar-perfil", { method: "POST", body: { nome: dados?.nome } });
-}
-
 export async function definirSenha(novaSenha) {
   return apiFetch("usuarios/definir-senha", { method: "PUT", body: { novaSenha } });
 }

@@ -55,6 +55,20 @@ export default function BonificacaoDetailModal({ bonificacao, onFechar, recemCri
     }
   }
 
+  async function compartilhar() {
+    // Folha de compartilhamento do aparelho; sem suporte, abre o WhatsApp com o texto.
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "Bonificação", text: texto });
+        return;
+      } catch (erro) {
+        if (erro?.name === "AbortError") return;
+        console.error("Falha ao compartilhar:", erro);
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, "_blank", "noopener,noreferrer");
+  }
+
   async function copiar() {
     try {
       await navigator.clipboard.writeText(texto);
@@ -143,7 +157,10 @@ export default function BonificacaoDetailModal({ bonificacao, onFechar, recemCri
           {erroGeral ? <p className="estado-erro">{erroGeral}</p> : null}
 
           <div className="formulario-acoes comodato-acoes-modal">
-            <Button onClick={copiar}>{copiado ? "Copiado!" : "Copiar"}</Button>
+            <Button variant="ghost" onClick={copiar}>
+              {copiado ? "Copiado!" : "Copiar"}
+            </Button>
+            <Button onClick={compartilhar}>Compartilhar</Button>
             <Button variant="secondary" onClick={() => setEditando(true)} disabled={processando}>
               Editar
             </Button>

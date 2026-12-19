@@ -234,10 +234,10 @@ export default function BonificacaoForm({
       novosErros.qtdBonificacao = "Informe uma quantidade de bonificação válida.";
     }
     if (!Number.isFinite(precoNum) || precoNum <= 0) {
-      novosErros.preco = "Informe um preço válido.";
+      novosErros.preco = "Preço inválido. Use vírgula nos centavos (ex.: 34,50).";
     }
     if (dados.pm?.trim() && (!Number.isFinite(pmNum) || pmNum < 0)) {
-      novosErros.pm = "Informe um PM válido.";
+      novosErros.pm = "PM inválido. Use vírgula nos centavos (ex.: 34,50).";
     }
     if (!dados.tabela?.trim()) novosErros.tabela = "Informe a tabela.";
     if (!dados.motivoPagamento?.trim()) novosErros.motivoPagamento = "Informe o motivo do pagamento.";

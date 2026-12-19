@@ -10,7 +10,6 @@ import {
 import {
   login as loginService,
   logout as logoutService,
-  cadastrarUsuario as cadastrarService,
   observarUsuarioLogado,
 } from "../services/authService";
 import { buscarVinculo, REVENDEDORA_PADRAO } from "../services/userService";
@@ -200,12 +199,6 @@ export function AuthProvider({ children }) {
       recarregarVinculo,
       login: (email, senha) => loginService(email, senha),
       logout: () => logoutService(),
-      // O listener de auth dispara antes de o perfil ser criado; busca de novo ao terminar.
-      cadastrar: async (dados) => {
-        const u = await cadastrarService(dados);
-        await carregarPerfil(u.uid);
-        return u;
-      },
     };
   }, [
     usuario,

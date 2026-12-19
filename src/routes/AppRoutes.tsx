@@ -5,7 +5,6 @@ import Carregando from "../components/common/Carregando";
 import DefinirSenhaPage from "../pages/DefinirSenhaPage";
 import Home from "../pages/Home";
 import Login from "../pages/Login";
-import Signup from "../pages/Signup";
 import EsqueciSenha from "../pages/EsqueciSenha";
 import ConfiguracoesPage from "../pages/ConfiguracoesPage";
 import PerfilPage from "../pages/PerfilPage";
@@ -38,7 +37,6 @@ export default function AppRoutes(): JSX.Element {
       {/* Visitantes também podem acessar as telas de autenticação. */}
       <Route element={<RotaPublica />}>
         <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
         <Route path="/esqueci-senha" element={<EsqueciSenha />} />
       </Route>
 

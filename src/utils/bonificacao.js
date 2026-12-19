@@ -1,11 +1,13 @@
 // Regras de cálculo da bonificação (espelham o backend).
+// Padrão brasileiro: ponto separa milhar e vírgula separa decimal ("1.234,56").
+// Qualquer outro formato ("34.50", "1.5", "1e3") é recusado em vez de adivinhado.
+const NUMERO_BR = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/;
+
 export function parseNumero(valor) {
-  const texto = String(valor ?? "").trim().replace(/\s/g, "");
-  if (!texto) return NaN;
-  const normalizado = texto.includes(",")
-    ? texto.replace(/\./g, "").replace(",", ".")
-    : texto;
-  const numero = Number(normalizado);
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : NaN;
+  const texto = String(valor ?? "").trim();
+  if (!NUMERO_BR.test(texto)) return NaN;
+  const numero = Number(texto.replace(/\./g, "").replace(",", "."));
   return Number.isFinite(numero) ? numero : NaN;
 }
 

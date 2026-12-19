@@ -2,15 +2,12 @@
 // O perfil em "usuarios" e o logout (revogação da sessão) passam pelo backend.
 import {
   signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
-  updateProfile,
 } from "firebase/auth";
 import { getFirebaseAuth, isFirebaseConfigured } from "../firebase/config";
 import { apiFetch } from "./apiFetch";
-import { criarPerfilUsuario } from "./userService";
 
 export async function login(email, senha) {
   const cred = await signInWithEmailAndPassword(getFirebaseAuth(), email, senha);
@@ -30,15 +27,6 @@ export async function logout() {
   } finally {
     await signOut(getFirebaseAuth());
   }
-}
-
-export async function cadastrarUsuario({ nome, email, senha }) {
-  const cred = await createUserWithEmailAndPassword(getFirebaseAuth(), email, senha);
-  if (nome) {
-    await updateProfile(cred.user, { displayName: nome });
-  }
-  await criarPerfilUsuario(cred.user.uid, { nome, email });
-  return cred.user;
 }
 
 export function observarUsuarioLogado(callback) {
