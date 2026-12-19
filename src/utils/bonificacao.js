@@ -1,4 +1,4 @@
-// Regras de cálculo da bonificação (espelham o backend).
+// Leitura, formatação e texto da bonificação.
 // Padrão brasileiro: ponto separa milhar e vírgula separa decimal ("1.234,56").
 // Qualquer outro formato ("34.50", "1.5", "1e3") é recusado em vez de adivinhado.
 const NUMERO_BR = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/;
@@ -23,21 +23,6 @@ export function formatarDecimal(valor, { casas = 2, vazio = "—" } = {}) {
 export function formatarMoeda(valor, opcoes) {
   const texto = formatarDecimal(valor, opcoes);
   return texto === (opcoes?.vazio ?? "—") ? texto : `R$ ${texto}`;
-}
-
-// Vlr Desconto = QTD Bonificação × Preço
-export function calcularVlrDesconto(qtdBonificacao, preco) {
-  if (!Number.isFinite(qtdBonificacao) || !Number.isFinite(preco)) return NaN;
-  return Math.round((preco * qtdBonificacao + Number.EPSILON) * 100) / 100;
-}
-
-// Preço Final = Preço × QTD Venda / (QTD Venda + QTD Bonificação), truncado em 2 casas
-// (igual ao ERP: 34,50 × 108 / 112 = 33,2678... → 33,26).
-export function calcularPrecoFinal(qtdVenda, qtdBonificacao, preco) {
-  const total = (Number.isFinite(qtdVenda) ? qtdVenda : 0) + (Number.isFinite(qtdBonificacao) ? qtdBonificacao : 0);
-  if (!Number.isFinite(preco) || total <= 0) return NaN;
-  const venda = Number.isFinite(qtdVenda) ? qtdVenda : 0;
-  return Math.floor((preco * venda / total + 1e-9) * 100) / 100;
 }
 
 export function textoBonificacao(b) {

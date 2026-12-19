@@ -6,14 +6,16 @@ import ClienteAutocomplete from "../common/ClienteAutocomplete";
 import { useAuth } from "../../hooks/useAuth";
 import { listarClientes } from "../../services/clientService";
 import {
-  calcularPrecoFinal,
-  calcularVlrDesconto,
-  formatarDecimal,
   parseNumero,
 } from "../../utils/bonificacao";
 
 const MOTIVO_PADRAO = "AÇÃO COMERCIAL";
 const DETALHE_MOTIVO_PADRAO = "Ação Comercial - Liberada SV";
+
+// Filtros de digitação: descartam o que não for número enquanto a pessoa digita.
+const soDigitos = (valor) => valor.replace(/\D/g, "");
+const soInteiro = (valor) => valor.replace(/[^\d.]/g, ""); // ponto de milhar
+const soDecimal = (valor) => valor.replace(/[^\d.,]/g, "");
 
 function numeroParaInput(valor) {
   if (valor == null || valor === "") return "";
@@ -35,7 +37,9 @@ function dadosIniciais(bonificacaoExistente) {
       qtdBonificacao: "",
       preco: "",
       tabela: "",
+      vlrDesconto: "",
       pm: "",
+      precoFinal: "",
       motivoPagamento: MOTIVO_PADRAO,
       detalheMotivo: DETALHE_MOTIVO_PADRAO,
     };
@@ -53,6 +57,8 @@ function dadosIniciais(bonificacaoExistente) {
     qtdBonificacao: b.qtdBonificacao != null ? String(b.qtdBonificacao) : "",
     preco: numeroParaInput(b.preco),
     tabela: b.tabela ?? "",
+    vlrDesconto: numeroParaInput(b.vlrDesconto),
+    precoFinal: numeroParaInput(b.precoFinal),
     pm: b.pm != null ? numeroParaInput(b.pm) : numeroParaInput(b.preco),
     motivoPagamento: b.motivoPagamento || MOTIVO_PADRAO,
     detalheMotivo: b.detalheMotivo || DETALHE_MOTIVO_PADRAO,
@@ -115,19 +121,19 @@ export default function BonificacaoForm({
   const qtdBonificacaoNum = parseNumero(dados.qtdBonificacao);
   const precoNum = parseNumero(dados.preco);
   const pmNum = parseNumero(dados.pm);
-  const vlrDesconto = calcularVlrDesconto(qtdBonificacaoNum, precoNum);
-  const precoFinal = calcularPrecoFinal(qtdVendaNum, qtdBonificacaoNum, precoNum);
+  const vlrDescontoNum = parseNumero(dados.vlrDesconto);
+  const precoFinalNum = parseNumero(dados.precoFinal);
 
-  function alterar(campo) {
+  function alterar(campo, filtro) {
     return (e) => {
-      const valor = e.target.value;
+      const valor = filtro ? filtro(e.target.value) : e.target.value;
       setDados((atual) => ({ ...atual, [campo]: valor }));
       setErros((atual) => ({ ...atual, [campo]: undefined }));
     };
   }
 
   function alterarPreco(e) {
-    const valor = e.target.value;
+    const valor = soDecimal(e.target.value);
     setDados((atual) => ({
       ...atual,
       preco: valor,
@@ -138,7 +144,7 @@ export default function BonificacaoForm({
 
   function alterarPm(e) {
     pmEditadoRef.current = true;
-    const valor = e.target.value;
+    const valor = soDecimal(e.target.value);
     setDados((atual) => ({ ...atual, pm: valor }));
     setErros((atual) => ({ ...atual, pm: undefined }));
   }
@@ -198,6 +204,12 @@ export default function BonificacaoForm({
     if (dados.pm?.trim() && (!Number.isFinite(pmNum) || pmNum < 0)) {
       novosErros.pm = "PM inválido. Use vírgula nos centavos (ex.: 34,50).";
     }
+    if (!Number.isFinite(vlrDescontoNum)) {
+      novosErros.vlrDesconto = "Informe o valor do desconto (ex.: 138,00).";
+    }
+    if (!Number.isFinite(precoFinalNum) || precoFinalNum <= 0) {
+      novosErros.precoFinal = "Informe o preço final (ex.: 33,26).";
+    }
     if (!dados.tabela?.trim()) novosErros.tabela = "Informe a tabela.";
     if (!dados.motivoPagamento?.trim()) novosErros.motivoPagamento = "Informe o motivo do pagamento.";
 
@@ -218,6 +230,8 @@ export default function BonificacaoForm({
         qtdBonificacao: qtdBonificacaoNum,
         preco: precoNum,
         tabela: dados.tabela.trim(),
+        vlrDesconto: vlrDescontoNum,
+        precoFinal: precoFinalNum,
         pm: Number.isFinite(pmNum) ? pmNum : precoNum,
         motivoPagamento: dados.motivoPagamento.trim(),
         detalheMotivo: dados.detalheMotivo?.trim() || DETALHE_MOTIVO_PADRAO,
@@ -242,7 +256,7 @@ export default function BonificacaoForm({
         <input
           className="campo-input mono"
           value={dados.numeroPedido}
-          onChange={alterar("numeroPedido")}
+          onChange={alterar("numeroPedido", soDigitos)}
           inputMode="numeric"
           placeholder="Ex. 65"
         />
@@ -271,7 +285,8 @@ export default function BonificacaoForm({
         <input
           className="campo-input mono"
           value={dados.codProduto}
-          onChange={alterar("codProduto")}
+          onChange={alterar("codProduto", soDigitos)}
+          inputMode="numeric"
           placeholder="Ex. 5002"
         />
         {erros.codProduto ? <span className="campo-erro">{erros.codProduto}</span> : null}
@@ -294,7 +309,7 @@ export default function BonificacaoForm({
           <input
             className="campo-input mono"
             value={dados.qtdVenda}
-            onChange={alterar("qtdVenda")}
+            onChange={alterar("qtdVenda", soInteiro)}
             inputMode="numeric"
             placeholder="0"
           />
@@ -305,7 +320,7 @@ export default function BonificacaoForm({
           <input
             className="campo-input mono"
             value={dados.qtdBonificacao}
-            onChange={alterar("qtdBonificacao")}
+            onChange={alterar("qtdBonificacao", soInteiro)}
             inputMode="numeric"
             placeholder="0"
           />
@@ -339,14 +354,15 @@ export default function BonificacaoForm({
 
       <div className="campo-linha">
         <label className="campo">
-          <span className="campo-rotulo">Vlr. desconto</span>
+          <span className="campo-rotulo">Vlr. desconto *</span>
           <input
             className="campo-input mono"
-            value={Number.isFinite(vlrDesconto) ? formatarDecimal(vlrDesconto) : ""}
-            readOnly
+            value={dados.vlrDesconto}
+            onChange={alterar("vlrDesconto", soDecimal)}
+            inputMode="decimal"
             placeholder="0,00"
-            title="Calculado automaticamente: Qtd. bonificação × Preço"
           />
+          {erros.vlrDesconto ? <span className="campo-erro">{erros.vlrDesconto}</span> : null}
         </label>
         <label className="campo">
           <span className="campo-rotulo">PM *</span>
@@ -363,14 +379,15 @@ export default function BonificacaoForm({
       </div>
 
       <label className="campo">
-        <span className="campo-rotulo">Preço final</span>
+        <span className="campo-rotulo">Preço final *</span>
         <input
           className="campo-input mono"
-          value={Number.isFinite(precoFinal) ? formatarDecimal(precoFinal) : ""}
-          readOnly
+          value={dados.precoFinal}
+          onChange={alterar("precoFinal", soDecimal)}
+          inputMode="decimal"
           placeholder="0,00"
-          title="Calculado automaticamente pelo preço e pelas quantidades"
         />
+        {erros.precoFinal ? <span className="campo-erro">{erros.precoFinal}</span> : null}
       </label>
 
       <div className="campo-linha">
