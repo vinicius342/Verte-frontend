@@ -3,10 +3,8 @@ import { useNavigate } from "react-router-dom";
 import Button from "../common/Button";
 import Carregando from "../common/Carregando";
 import ClienteAutocomplete from "../common/ClienteAutocomplete";
-import AtivoAutocomplete from "../ativo/AtivoAutoComplete";
 import { useAuth } from "../../hooks/useAuth";
 import { listarClientes } from "../../services/clientService";
-import { listarAtivos } from "../../services/ativoService";
 import {
   calcularPrecoFinal,
   calcularVlrDesconto,
@@ -31,7 +29,6 @@ function dadosIniciais(bonificacaoExistente) {
       clienteId: "",
       codPdv: "",
       razaoSocial: "",
-      produtoId: "",
       codProduto: "",
       nomeProduto: "",
       qtdVenda: "",
@@ -50,7 +47,6 @@ function dadosIniciais(bonificacaoExistente) {
     clienteId: b.clienteId ?? "",
     codPdv: b.codPdv ?? "",
     razaoSocial: b.razaoSocial ?? "",
-    produtoId: b.produtoId ?? "",
     codProduto: b.codProduto ?? "",
     nomeProduto: b.nomeProduto ?? "",
     qtdVenda: b.qtdVenda != null ? String(b.qtdVenda) : "",
@@ -76,9 +72,7 @@ export default function BonificacaoForm({
   const [erroGeral, setErroGeral] = useState(null);
   const [erroClienteNaoCadastrado, setErroClienteNaoCadastrado] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [tentouEnviar, setTentouEnviar] = useState(false);
   const [clientes, setClientes] = useState([]);
-  const [ativos, setAtivos] = useState([]);
   const [carregandoDados, setCarregandoDados] = useState(true);
   const pmEditadoRef = useRef(false);
 
@@ -87,7 +81,6 @@ export default function BonificacaoForm({
     setErros({});
     setErroGeral(null);
     setErroClienteNaoCadastrado("");
-    setTentouEnviar(false);
     const b = bonificacaoExistente;
     pmEditadoRef.current = Boolean(b && b.pm != null && Number(b.pm) !== Number(b.preco));
   }, [bonificacaoExistente]);
@@ -96,17 +89,13 @@ export default function BonificacaoForm({
     let ativo = true;
     setCarregandoDados(true);
 
-    Promise.all([listarClientes(revendedoraId), listarAtivos(revendedoraId)])
-      .then(([listaClientes, listaAtivos]) => {
-        if (!ativo) return;
-        setClientes(listaClientes ?? []);
-        setAtivos(listaAtivos ?? []);
+    listarClientes(revendedoraId)
+      .then((lista) => {
+        if (ativo) setClientes(lista ?? []);
       })
       .catch((erro) => {
-        console.error("Falha ao carregar clientes/ativos:", erro);
-        if (!ativo) return;
-        setClientes([]);
-        setAtivos([]);
+        console.error("Falha ao carregar clientes:", erro);
+        if (ativo) setClientes([]);
       })
       .finally(() => {
         if (ativo) setCarregandoDados(false);
@@ -176,39 +165,10 @@ export default function BonificacaoForm({
     setErroClienteNaoCadastrado("");
   }
 
-  function digitarProduto(campo, valor) {
-    const outro = campo === "codProduto" ? "nomeProduto" : "codProduto";
-    setDados((atual) => ({
-      ...atual,
-      [campo]: valor,
-      ...(atual.produtoId ? { produtoId: "", [outro]: "" } : {}),
-    }));
-    setErros((atual) => ({ ...atual, produto: undefined }));
-  }
-
-  function selecionarProduto(ativo) {
-    setDados((atual) => ({
-      ...atual,
-      produtoId: ativo.id,
-      codProduto: ativo.codigo ?? "",
-      nomeProduto: ativo.material ?? "",
-    }));
-    setErros((atual) => ({ ...atual, produto: undefined }));
-  }
-
   function irParaCliente(estado) {
     const fechar = onFecharFormulario ?? onCancelar;
     fechar?.();
     navigate("/", { replace: true, state: estado });
-  }
-
-  function irParaAtivos(linha) {
-    const fechar = onFecharFormulario ?? onCancelar;
-    fechar?.();
-    navigate("/ativos", {
-      replace: true,
-      state: { novoAtivo: { codigo: linha.codProduto, material: linha.nomeProduto } },
-    });
   }
 
   async function enviar(e) {
@@ -223,9 +183,8 @@ export default function BonificacaoForm({
       return;
     }
 
-    if (!dados.produtoId || !ativos.some((ativo) => ativo.id === dados.produtoId)) {
-      novosErros.produto = "Selecione um produto cadastrado.";
-    }
+    if (!dados.codProduto?.trim()) novosErros.codProduto = "Informe o código do produto.";
+    if (!dados.nomeProduto?.trim()) novosErros.nomeProduto = "Informe o nome do produto.";
 
     if (!Number.isInteger(qtdVendaNum) || qtdVendaNum <= 0) {
       novosErros.qtdVenda = "Informe uma quantidade vendida válida.";
@@ -242,7 +201,6 @@ export default function BonificacaoForm({
     if (!dados.tabela?.trim()) novosErros.tabela = "Informe a tabela.";
     if (!dados.motivoPagamento?.trim()) novosErros.motivoPagamento = "Informe o motivo do pagamento.";
 
-    setTentouEnviar(true);
     setErros(novosErros);
     if (Object.keys(novosErros).length > 0) return;
 
@@ -254,9 +212,8 @@ export default function BonificacaoForm({
         clienteId: dados.clienteId,
         codPdv: (clienteSelecionado.codPdv ?? dados.codPdv ?? "").trim(),
         razaoSocial: dados.razaoSocial || clienteSelecionado.nomeCliente || "",
-        produtoId: dados.produtoId,
-        codProduto: dados.codProduto,
-        nomeProduto: dados.nomeProduto,
+        codProduto: dados.codProduto.trim(),
+        nomeProduto: dados.nomeProduto.trim(),
         qtdVenda: qtdVendaNum,
         qtdBonificacao: qtdBonificacaoNum,
         preco: precoNum,
@@ -309,39 +266,27 @@ export default function BonificacaoForm({
         <input className="campo-input mono" value={dados.codPdv} readOnly />
       </label>
 
-      <div className="campo">
+      <label className="campo">
         <span className="campo-rotulo">Cód. produto *</span>
-        <AtivoAutocomplete
-          campo="codigo"
-          mono
+        <input
+          className="campo-input mono"
+          value={dados.codProduto}
+          onChange={alterar("codProduto")}
           placeholder="Ex. 5002"
-          valor={dados.codProduto}
-          selecionado={Boolean(dados.produtoId)}
-          ativos={ativos}
-          loading={carregandoDados}
-          erro={tentouEnviar}
-          onDigitar={(valor) => digitarProduto("codProduto", valor)}
-          onSelecionar={selecionarProduto}
-          onIrParaAtivos={() => irParaAtivos(dados)}
         />
-      </div>
+        {erros.codProduto ? <span className="campo-erro">{erros.codProduto}</span> : null}
+      </label>
 
-      <div className="campo">
+      <label className="campo">
         <span className="campo-rotulo">Nome produto *</span>
-        <AtivoAutocomplete
-          campo="material"
-          placeholder="Detalhe do produto"
-          valor={dados.nomeProduto}
-          selecionado={Boolean(dados.produtoId)}
-          ativos={ativos}
-          loading={carregandoDados}
-          erro={tentouEnviar}
-          onDigitar={(valor) => digitarProduto("nomeProduto", valor)}
-          onSelecionar={selecionarProduto}
-          onIrParaAtivos={() => irParaAtivos(dados)}
+        <input
+          className="campo-input"
+          value={dados.nomeProduto}
+          onChange={alterar("nomeProduto")}
+          placeholder="Ex. IMPÉRIO PILSEN 350ML"
         />
-        {erros.produto ? <span className="campo-erro">{erros.produto}</span> : null}
-      </div>
+        {erros.nomeProduto ? <span className="campo-erro">{erros.nomeProduto}</span> : null}
+      </label>
 
       <div className="campo-linha">
         <label className="campo">
